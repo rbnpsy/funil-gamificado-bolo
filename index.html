@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Renda Caseira: Transforme sua Cozinha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFF5EB; /* Creme suave */
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-game {
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .float-up {
+            animation: floatUp 1.5s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+        .progress-striped {
+            background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+            background-size: 1rem 1rem;
+        }
+        /* Video Player Styles */
+        .story-gradient {
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 80%);
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <!-- GAME CONTAINER -->
+    <div id="game-app" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-200 relative">
+        
+        <!-- HEADER / STATUS BAR -->
+        <div id="status-bar" class="hidden bg-orange-100 p-3 flex justify-between items-center border-b-2 border-orange-200 z-20 relative">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">💰</span>
+                <span class="font-bold text-green-700 text-xl">R$ <span id="money-display">0</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎂</span>
+                <span class="font-bold text-orange-700 text-xl"><span id="cake-display">0</span> Bolos</span>
+            </div>
+        </div>
+
+        <!-- SCENE 1: INTRO (A DOR) -->
+        <div id="scene-intro" class="p-8 text-center space-y-6">
+            <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto text-4xl mb-4">
+                😟
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 leading-tight">
+                Você sente que está escolhendo entre <span class="text-red-500">ser mãe</span> e <span class="text-green-600">pagar as contas</span>?
+            </h1>
+            <p class="text-gray-600">
+                Muitas mulheres acreditam que precisam deixar os filhos com estranhos para ter uma renda digna.
+            </p>
+            <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-200 text-sm italic text-gray-600">
+                "Será que existe um jeito de ganhar de R$ 2.000 a R$ 5.000 sem sair de casa?"
+            </div>
+            <button onclick="startGame()" class="btn-game w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-lg uppercase tracking-wider">
+                Quero Descobrir o Segredo 🔓
+            </button>
+        </div>
+
+        <!-- SCENE 2: THE KITCHEN (GAMEPLAY) -->
+        <div id="scene-kitchen" class="hidden p-6 relative">
+            
+            <!-- Tutorial Bubble -->
+            <div id="tutorial" class="absolute top-10 left-0 w-full px-6 z-10 pointer-events-none">
+                <div class="bg-blue-600 text-white p-3 rounded-lg shadow-lg text-center animate-bounce">
+                    👇 Toque no forno para assar!
+                </div>
+            </div>
+
+            <!-- The Oven (Clicker Area) -->
+            <div class="mt-4 mb-8 text-center">
+                <button id="oven-btn" onclick="bakeCake()" class="btn-game relative group w-48 h-48 mx-auto bg-orange-500 rounded-3xl flex items-center justify-center border-b-8 border-orange-700 active:border-b-0 active:mt-2 transition-all">
+                    <span class="text-7xl group-hover:scale-110 transition-transform">👩‍🍳</span>
+                    <div class="absolute bottom-2 text-white font-bold text-sm uppercase tracking-wide">Assar Bolo</div>
+                </button>
+            </div>
+
+            <!-- Progress to Freedom -->
+            <div class="space-y-2">
+                <div class="flex justify-between text-sm font-bold text-gray-500">
+                    <span>Meta de Renda Extra</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-6 overflow-hidden border border-gray-300">
+                    <div id="progress-bar" class="bg-green-500 h-6 transition-all duration-300 progress-striped" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-center text-gray-400">Complete a barra para mudar de vida!</p>
+            </div>
+
+            <!-- Messages Area (Dynamic Copy) -->
+            <div id="message-area" class="mt-6 h-24 flex items-center justify-center">
+                <p class="text-center text-gray-500 italic">Sua cozinha está pronta...</p>
+            </div>
+        </div>
+
+        <!-- POPUP: SOCIAL PROOF (CARLA) -->
+        <div id="popup-carla" class="hidden absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl p-6 max-w-sm text-center shadow-2xl transform scale-100 transition-all">
+                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto text-3xl mb-3 border-2 border-purple-200">
+                    🙋‍♀️
+                </div>
+                <h3 class="font-bold text-xl text-purple-700 mb-2">Veja a Carla!</h3>
+                <p class="text-gray-600 text-sm mb-4">
+                    "Comecei vendendo 2 bolos para vizinhas. Hoje faturei mais que meu marido trabalhando da minha cozinha!"
+                </p>
+                <div class="bg-green-100 text-green-800 font-bold py-1 px-3 rounded-full text-xs inline-block mb-4">
+                    + R$ 200,00 de Bônus!
+                </div>
+                <button onclick="closePopup('carla')" class="btn-game w-full bg-purple-600 text-white font-bold py-3 rounded-xl">
+                    Uau! Continuar Assando 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- SCENE 3: VIDEO STORIES (MEMBER AREA) -->
+        <div id="scene-video" class="hidden p-0 relative bg-black h-[600px] flex flex-col justify-between">
+            
+            <!-- Video Container (Placeholder for Stories) -->
+            <div class="absolute inset-0 bg-gray-800 flex items-center justify-center overflow-hidden">
+                <!-- Replace 'src' with your actual video later -->
+                <div class="text-center p-6 text-gray-400">
+                    <div class="w-16 h-16 border-4 border-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">▶️</span>
+                    </div>
+                    <p class="text-sm font-bold uppercase tracking-widest mb-2">Vídeo Exclusivo</p>
+                    <p class="text-xs">Tour pela Área de Membros</p>
+                    <p class="text-xs mt-4 text-yellow-500 animate-pulse">(Imagine um vídeo vertical aqui mostrando o curso por dentro)</p>
+                </div>
+                
+                <!-- Story Gradient Overlay -->
+                <div class="absolute inset-0 story-gradient pointer-events-none"></div>
+            </div>
+
+            <!-- Top Text -->
+            <div class="relative z-10 p-4 pt-6">
+                <div class="flex gap-1 mb-2">
+                    <div class="h-1 flex-1 bg-white rounded-full opacity-50"></div>
+                    <div class="h-1 flex-1 bg-white rounded-full"></div>
+                </div>
+                <h2 class="text-white font-bold text-xl shadow-sm">Veja o que te espera...</h2>
+            </div>
+
+            <!-- Bottom Action -->
+            <div class="relative z-10 p-6 pb-8 text-center">
+                <p id="video-timer-text" class="text-white text-sm mb-4 animate-pulse">Aguarde a revelação...</p>
+                
+                <!-- Hidden Button -->
+                <button id="btn-next-step" onclick="goToOffer()" class="hidden btn-game w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-4 rounded-xl text-lg shadow-lg border-b-4 border-green-700 animate-bounce">
+                    QUERO ACESSAR AGORA 🔓
+                </button>
+            </div>
+        </div>
+
+        <!-- SCENE 4: THE OFFER (WIN SCREEN) -->
+        <div id="scene-offer" class="hidden p-0 relative overflow-hidden">
+            <!-- Confetti Canvas -->
+            <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+            
+            <div class="bg-gradient-to-b from-orange-400 to-red-500 p-6 text-white text-center relative z-10 rounded-b-3xl shadow-lg">
+                <h1 class="text-3xl font-display font-bold mb-2">Parabéns! 🎉</h1>
+                <p class="text-orange-100 text-sm">Você desbloqueou o método:</p>
+                <h2 class="text-2xl font-black text-white mt-1 uppercase drop-shadow-md">Renda Caseira em Casa</h2>
+            </div>
+
+            <div class="p-6 space-y-4 relative z-10 bg-white">
+                <p class="text-gray-700 text-center text-sm font-semibold">
+                    Você provou que é capaz. Agora, transforme esse jogo em <span class="text-green-600 font-black">DINHEIRO REAL</span>.
+                </p>
+
+                <!-- Benefits List from Copy -->
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3 bg-orange-50 p-3 rounded-lg">
+                        <span class="text-green-500 text-xl">✅</span>
+                        <div class="text-sm text-gray-700 text-left">
+                            <strong>Receitas Campeãs:</strong> Impossíveis de errar.
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-orange-50 p-3 rounded-lg">
+                        <span class="text-green-500 text-xl">✅</span>
+                        <div class="text-sm text-gray-700 text-left">
+                            <strong>Lucro Rápido:</strong> Baixo custo, alta margem.
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-orange-50 p-3 rounded-lg">
+                        <span class="text-green-500 text-xl">✅</span>
+                        <div class="text-sm text-gray-700 text-left">
+                            <strong>Liberdade Real:</strong> Trabalhe perto dos seus filhos.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Anchor -->
+                <div class="text-center mt-4">
+                    <p class="text-gray-400 text-xs line-through">De R$ 297,00 por apenas</p>
+                    <p class="text-4xl font-black text-green-600">R$ 67,90</p>
+                    <p class="text-xs text-red-500 font-bold animate-pulse">Oferta por tempo limitado!</p>
+                </div>
+
+                <!-- CTA -->
+                <button class="btn-game w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-4 rounded-xl text-lg flex flex-col items-center shadow-lg border-b-4 border-green-700">
+                    <span>QUERO MINHA INDEPENDÊNCIA</span>
+                    <span class="text-xs font-normal opacity-90">(Garantia de 7 dias ou seu dinheiro de volta)</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AUDIO & LOGIC -->
+    <script>
+        // --- GAME STATE ---
+        let money = 0;
+        let cakes = 0;
+        let cakePrice = 25; // Preço fictício de venda
+        const goal = 500; // Meta para vencer
+        
+        // --- AUDIO SYSTEM (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'success') {
+                playNote(523.25, 0, 0.3); // C
+                playNote(659.25, 0.1, 0.3); // E
+                playNote(783.99, 0.2, 0.6); // G
+            } else if (type === 'coin') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+
+        function playNote(freq, delay, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        // --- DOM ELEMENTS ---
+        const sceneIntro = document.getElementById('scene-intro');
+        const sceneKitchen = document.getElementById('scene-kitchen');
+        const sceneVideo = document.getElementById('scene-video');
+        const sceneOffer = document.getElementById('scene-offer');
+        
+        const statusBar = document.getElementById('status-bar');
+        const moneyDisplay = document.getElementById('money-display');
+        const cakeDisplay = document.getElementById('cake-display');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const messageArea = document.getElementById('message-area');
+        const popupCarla = document.getElementById('popup-carla');
+        const tutorial = document.getElementById('tutorial');
+        const ovenBtn = document.getElementById('oven-btn');
+        
+        const btnNextStep = document.getElementById('btn-next-step');
+        const videoTimerText = document.getElementById('video-timer-text');
+
+        // --- LOGIC ---
+
+        function startGame() {
+            playSound('click');
+            sceneIntro.classList.add('hidden');
+            sceneKitchen.classList.remove('hidden');
+            statusBar.classList.remove('hidden');
+        }
+
+        function bakeCake() {
+            playSound('click');
+            tutorial.classList.add('hidden');
+            
+            ovenBtn.classList.add('shake');
+            setTimeout(() => ovenBtn.classList.remove('shake'), 500);
+            
+            const floatEl = document.createElement('div');
+            floatEl.textContent = '+ R$ ' + cakePrice;
+            floatEl.className = 'absolute text-green-600 font-bold text-xl float-up pointer-events-none';
+            floatEl.style.left = '50%';
+            floatEl.style.top = '40%';
+            sceneKitchen.appendChild(floatEl);
+            setTimeout(() => floatEl.remove(), 1500);
+
+            cakes++;
+            money += cakePrice;
+            updateUI();
+
+            if (cakes === 3) {
+                setMessage("Hum... que cheirinho bom! O vizinho já quer comprar.");
+                playSound('coin');
+            }
+            if (cakes === 8) {
+                showCarlaPopup();
+            }
+            if (money >= goal) {
+                winGame();
+            }
+        }
+
+        function updateUI() {
+            moneyDisplay.innerText = money;
+            cakeDisplay.innerText = cakes;
+            
+            let percent = Math.min(100, Math.floor((money / goal) * 100));
+            progressBar.style.width = percent + '%';
+            progressPercent.innerText = percent + '%';
+        }
+
+        function setMessage(msg) {
+            messageArea.innerHTML = `<p class="text-orange-600 font-bold animate-pulse">${msg}</p>`;
+        }
+
+        function showCarlaPopup() {
+            playSound('success');
+            popupCarla.classList.remove('hidden');
+        }
+
+        function closePopup(name) {
+            playSound('click');
+            if (name === 'carla') {
+                popupCarla.classList.add('hidden');
+                money += 200; 
+                setMessage("Dica da Carla aplicada! Suas vendas explodiram! 🚀");
+                updateUI();
+                if (money >= goal) setTimeout(winGame, 1000);
+            }
+        }
+
+        function winGame() {
+            playSound('success');
+            setTimeout(() => {
+                // Transition to VIDEO Scene instead of Offer directly
+                sceneKitchen.classList.add('hidden');
+                statusBar.classList.add('hidden');
+                sceneVideo.classList.remove('hidden');
+                
+                // Start Timer for the Button
+                startVideoTimer();
+            }, 500);
+        }
+
+        function startVideoTimer() {
+            // NOTE: Change this value to 60000 for 1 minute in production
+            const delayTime = 5000; // Currently 5 seconds for testing purposes.
+            
+            setTimeout(() => {
+                videoTimerText.classList.add('hidden');
+                btnNextStep.classList.remove('hidden');
+                playSound('coin'); // Sound notification when button appears
+            }, delayTime);
+        }
+
+        function goToOffer() {
+            playSound('click');
+            sceneVideo.classList.add('hidden');
+            sceneOffer.classList.remove('hidden');
+            startConfetti();
+        }
+
+        // --- SIMPLE CONFETTI ---
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#f87171', '#fbbf24', '#34d399', '#60a5fa'];
+
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 5 + 2,
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 6.2
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.y += p.speed;
+                    p.x += Math.sin(p.angle);
+                    if (p.y > canvas.height) p.y = -10;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
